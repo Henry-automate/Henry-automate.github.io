@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pet Owner Text Back</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,500;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm, kind, practical
+   IDEA the clinic phone rings while the team is in an exam room; owners still hear back in a minute
+   PICTURE a large phone with the live text thread and a reply-time stopwatch
+   COLOUR warm sand ground, forest green field, sunflower accent, coral for urgent
+   TYPE Nunito Sans
+   LAYOUT form left, phone right; stacked on phones */
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ec,#12110d);--ink:light-dark(#1d2a22,#efeadf);--mute:light-dark(#62705f,#b0b6a6);--forest:#1f4d3a;--sun:#f2b134;--coral:#e0573f;--card:light-dark(#fff,#1c1f19);--line:light-dark(#e5dccd,#33372c);--soft:light-dark(#eef3e6,#1a2419)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;text-wrap:balance;margin:0;letter-spacing:-.02em}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.top{margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(28px,4vw,64px));background:var(--forest);color:#f3efe4}
+.wrap{max-width:1180px;margin:0 auto}
+button,input,select{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,52px);max-width:18ch}
+.top p{margin:10px 0 0;max-width:58ch;color:#d3dccb}
+.tag{display:inline-block;font-size:13px;background:#ffffff1a;border:1px solid #ffffff33;border-radius:99px;padding:4px 12px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,32px)}
+.card h2{font-size:28px}
+.co{color:var(--mute);margin:6px 0 16px}
+.mode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font-weight:500}
+.mode button[aria-pressed=true]{background:var(--soft);border-color:var(--forest);font-weight:800}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr)}}
+.go{margin-top:20px;width:100%;min-height:54px;border:0;border-radius:14px;background:var(--forest);color:#fff;font-weight:800;cursor:pointer;font-size:17px}
+.go:hover{filter:brightness(1.2)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.phone{background:#0f110d;border-radius:46px;padding:14px;box-shadow:0 30px 60px -20px #1f4d3a88,inset 0 0 0 2px #33372c}
+.scr{background:light-dark(#f4f1ea,#0a0b08);border-radius:34px;height:640px;display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;padding:18px 16px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+.av{width:38px;height:38px;border-radius:50%;background:var(--forest);color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.bar b{display:block;font-size:15px}.bar small{color:var(--mute);font-size:13px}
+.clock{margin-left:auto;font-size:13px;font-weight:800;color:#2f8f5b;white-space:nowrap}
+.thr{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:84%;padding:10px 13px;border-radius:18px;font-size:15px;line-height:1.4;animation:pop .25s ease-out}
+.in{align-self:flex-end;background:#1f7fd1;color:#fff;border-bottom-right-radius:6px}
+.out{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.miss{align-self:center;font-size:13px;color:#c43d27;font-weight:800;background:light-dark(#fdecea,#2a1513);padding:6px 12px;border-radius:99px}
+.sys{align-self:center;font-size:13px;color:var(--mute);text-align:center}
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.slots button{min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}
+.typing{align-self:flex-start;font-size:13px;color:var(--mute)}
+.empty{margin:auto;text-align:center;color:var(--mute);font-size:14px;padding:0 24px}
+.office{align-self:stretch;font-size:13px;background:light-dark(#fff6e3,#2a2210);border:1px dashed var(--sun);border-radius:12px;padding:8px 10px}
+.office.urg{background:light-dark(#fdecea,#2a1513);border-color:var(--coral)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:760px){.scr{height:560px}}
+.how{background:var(--soft)}
+.how h2{font-size:clamp(28px,4vw,40px);margin-bottom:24px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.st{background:var(--card);border-radius:16px;padding:22px;border-top:4px solid var(--sun)}
+.st .n{font-weight:800;font-size:38px;color:var(--forest);line-height:1}
+:root[data-theme=dark] .st .n{color:#9fd4b4}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .st .n{color:#9fd4b4}}
+.st h3{margin:8px 0 6px;font-size:18px}.st p{margin:0;color:var(--mute)}
+.end .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+.end h2{font-size:clamp(26px,3.4vw,36px);max-width:22ch}
+.end p{margin:6px 0 0;color:var(--mute)}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:14px;background:var(--forest);color:#fff;font-weight:800;text-decoration:none}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>Every pet owner hears back in under a minute</h1>
+      <p>Play a pet owner. Call while the team is in an exam room, or message after hours, and watch their phone get a kind, useful text and a booked visit, with anything urgent sent straight to the team.</p>
+    </div>
+    <span class="tag">Live demo · messages are simulated, nothing is sent</span>
+  </div>
+</header>
+
+<main class="band">
+<div class="wrap stage">
+  <form class="card" id="f" autocomplete="off">
+    <h2>A pet owner reaches out</h2>
+    <p class="co" id="coName">Demo Animal Hospital</p>
+    <div class="mode" role="group" aria-label="How they reach you">
+      <button type="button" data-m="call" aria-pressed="true">📞 Calls, team is busy</button>
+      <button type="button" data-m="form" aria-pressed="false">🌐 Website form, after hours</button>
+    </div>
+    <div class="row">
+      <div><label for="nm">Owner's first name</label><input id="nm" value="Jess" required></div>
+      <div><label for="pet">Pet's name</label><input id="pet" value="Biscuit"></div>
+    </div>
+    <label for="why">What's going on?</label>
+    <select id="why">
+      <option value="vax">New puppy, needs vaccines</option>
+      <option value="well">Yearly check-up for my cat</option>
+      <option value="limp">Dog is limping since yesterday</option>
+      <option value="choc">Dog just ate chocolate (urgent)</option>
+    </select>
+    <button class="go" id="send">Place the call</button>
+    <p class="note">Try the chocolate to see how urgent cases get flagged to the team.</p>
+  </form>
+
+  <div class="phone" aria-label="Pet owner's phone">
+    <div class="scr">
+      <div class="bar"><div class="av" id="ini">D</div><div><b id="barNm">Demo Animal Hospital</b><small>Text message</small></div><span class="clock" id="clk"></span></div>
+      <div class="thr" id="thr" aria-live="polite"><p class="empty">The pet owner's phone. Reach out and watch what happens.</p></div>
+    </div>
+  </div>
+</div>
+</main>
+
+<section class="band how">
+  <div class="wrap">
+    <h2>What runs behind the scenes</h2>
+    <div class="steps">
+      <div class="st"><div class="n">60s</div><h3>Instant reply</h3><p>Every missed call and website message gets a friendly text within a minute, even after hours.</p></div>
+      <div class="st"><div class="n">📅</div><h3>Books the visit</h3><p>Gets the pet's name and reason, then offers open times from your schedule.</p></div>
+      <div class="st"><div class="n">!</div><h3>Urgent cases flagged</h3><p>Toxins, injuries and other red flags go straight to the team. The AI never gives medical advice.</p></div>
+      <div class="st"><div class="n">★</div><h3>Reminders and reviews</h3><p>Vaccine and visit reminders cut no-shows, and happy owners get asked for a Google review.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band end">
+  <div class="wrap">
+    <div>
+      <h2>Want this answering your pet owners?</h2>
+      <p>Built and set up by Henry Oyedeji · henry.automates.hq@gmail.com · just reply to my email</p>
+    </div>
+    <a class="cta" href="https://henry-oyedeji.netlify.app">See more of my work</a>
+  </div>
+</footer>
+
+<script>
+{
+const COS={
+  demo:{n:"Demo Animal Hospital"},
+  houstonvet:{n:"Houston Veterinary Hospital"},
+  dallasvet:{n:"Dallas Veterinary Clinic"},
+  edgefield:{n:"Edgefield Animal Clinic"},
+  farwest:{n:"Far West Veterinary Clinic"},
+  spicewood:{n:"Spicewood Springs Cat Hospital"},
+  ace:{n:"Ace Veterinary Clinic"},
+  westbexar:{n:"West Bexar Veterinary Clinic"},
+  oaksnorth:{n:"Oaks North Animal Hospital"},
+  deserthills:{n:"Desert Hills Animal Clinic"},
+  animalcarephx:{n:"Animal Care Hospital of Phoenix"},
+  haydenroad:{n:"Hayden Road Animal Hospital"},
+  collier:{n:"Collier Animal Hospital"},
+  independence:{n:"Independence Veterinary Clinic"},
+  eastside:{n:"East Side Animal Hospital"},
+  charlottevet:{n:"Charlotte Veterinary Hospital"},
+  vineland:{n:"Vineland Animal Hospital"},
+  parkhill:{n:"Park Hill Veterinary Medical Center"},
+  denveranimal:{n:"Denver Animal Hospital"},
+  bayshore:{n:"Bayshore Animal Clinic"},
+  sunset2525:{n:"2525 Sunset Veterinarians"},
+  midtown:{n:"Midtown Veterinary Hospital"}
+};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let co=COS.demo,mode="call",timers=[],t0=0,tick;
+function load(){
+  const k=(location.hash||"").slice(1).toLowerCase();
+  co=COS[k]||COS.demo;
+  $("#coName").textContent=co.n;$("#barNm").textContent=co.n;$("#ini").textContent=co.n[0];
+  if(k&&COS[k])document.title=co.n+" · Pet Owner Text Back";
+}
+load();addEventListener("hashchange",load);
+document.querySelectorAll(".mode button").forEach(b=>b.addEventListener("click",()=>{
+  mode=b.dataset.m;document.querySelectorAll(".mode button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  $("#send").textContent=mode==="call"?"Place the call":"Submit the form";
+}));
+const WHY={
+  vax:{say:"puppy vaccines",cust:p=>`Hi! Just got a new puppy (${p}), he needs his shots`,ask:p=>`Congratulations on ${p}! 🐶 Roughly how old is he, and do you have any records from the breeder or shelter? You can snap a photo and text it here.`,ans:"About 9 weeks, photo of his records attached 📷"},
+  well:{say:"a yearly check-up",cust:p=>`Need to book ${p}'s yearly check-up, she's a cat`,ask:p=>`Happy to help. Is ${p} a current patient with us, or will this be her first visit?`,ans:"First visit, we just moved here"},
+  limp:{say:"a limp",cust:p=>`${p} has been limping since yesterday, still eating and acting normal otherwise`,ask:p=>`Sorry to hear that. I've noted it for the vet. If ${p} stops putting weight on the leg, seems in a lot of pain, or you notice swelling, please call us right away. Otherwise, we can get you in soon.`,ans:"Ok thank you"},
+  choc:{say:"chocolate",cust:p=>`${p} just ate a chocolate bar off the counter, what do I do??`,urgent:true}
+};
+function slotsList(){
+  const d=new Date(),out=[];let add=1;
+  while(out.length<3){const x=new Date(d);x.setDate(d.getDate()+add++);if(x.getDay()===0)continue;
+    out.push(x.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})+[" · 9:00 AM"," · 1:30 PM"," · 4:15 PM"][out.length]);}
+  return out;
+}
+function msg(cls,html){const thr=$("#thr");thr.insertAdjacentHTML("beforeend",`<div class="${cls}">${html}</div>`);thr.scrollTop=thr.scrollHeight}
+function later(ms,fn){timers.push(setTimeout(fn,ms))}
+function typing(on){const e=$("#thr .typing");if(e)e.remove();if(on)msg("typing","typing…")}
+function now(){return new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})}
+$("#f").addEventListener("submit",e=>{
+  e.preventDefault();
+  timers.forEach(clearTimeout);timers=[];clearInterval(tick);
+  const n=$("#nm").value.trim()||"there",p=$("#pet").value.trim()||"your pet",W=WHY[$("#why").value];
+  $("#thr").innerHTML="";
+  if(mode==="call")msg("miss","📞 Missed call to "+esc(co.n)+" · "+now());
+  else msg("sys","Website form sent · "+now());
+  t0=Date.now();$("#clk").textContent="0s";
+  tick=setInterval(()=>{$("#clk").textContent=Math.round((Date.now()-t0)/1000)+"s"},250);
+  later(900,()=>typing(true));
+  later(4000,()=>{typing(false);clearInterval(tick);
+    $("#clk").textContent="replied in "+Math.round((Date.now()-t0)/1000)+"s ✓";
+    msg("m out",mode==="call"
+      ?esc(`Hi, this is ${co.n}! Sorry we missed your call, we're with a patient. How can we help? Just text back here.`)
+      :esc(`Hi ${n}! This is ${co.n}, thanks for reaching out about ${p}. I can help you get booked right now.`));});
+  let t=5000;
+  if(mode==="call"){later(t,()=>msg("m in",esc(W.cust(p))));t+=1400}
+  if(W.urgent){
+    later(t,()=>typing(true));
+    later(t+1800,()=>{typing(false);msg("m out",esc(`This can be serious, so please don't wait. I've alerted the team and someone will call you in the next few minutes. If you can, note roughly how much and what kind of chocolate (dark, milk, baking). If we're closed or you can't reach us, go to your nearest emergency vet or call ASPCA Animal Poison Control at (888) 426-4435.`))});
+    later(t+3200,()=>msg("office urg","🔔 <b>Team alert:</b> URGENT toxin: "+esc(p)+" ate chocolate. Owner "+esc(n)+". Call back now."));
+    later(t+5000,()=>msg("m in","Ok, it was a milk chocolate bar, waiting for your call"));
+    later(t+6000,()=>msg("sys","— 2 minutes later —"));
+    later(t+6800,()=>msg("office","📞 Dr. on duty called "+esc(n)+" back and booked an urgent visit."));
+    return;
+  }
+  later(t,()=>typing(true));
+  later(t+1800,()=>{typing(false);msg("m out",esc(W.ask(p)))});
+  later(t+3200,()=>msg("m in",esc(W.ans)));
+  later(t+4400,()=>typing(true));
+  later(t+6000,()=>{typing(false);const s=slotsList();
+    msg("m out",esc(`Perfect, thanks ${n}. Here are the next openings for ${p}:`)+`<div class="slots">${s.map(x=>`<button type="button" data-s="${esc(x)}">${esc(x)}</button>`).join("")}</div>`)});
+});
+$("#thr").addEventListener("click",e=>{
+  const b=e.target.closest("[data-s]");if(!b)return;
+  const d=b.dataset.s,p=$("#pet").value.trim()||"your pet";
+  b.parentElement.querySelectorAll("button").forEach(x=>x.disabled=true);
+  msg("m in",esc(d));
+  later(900,()=>typing(true));
+  later(2400,()=>{typing(false);msg("m out",esc(`${p} is booked for ${d}. 🐾 We'll send a reminder the day before. Reply C to confirm or R to reschedule anytime.`))});
+  later(3400,()=>msg("office","📋 <b>Added to the schedule</b> with pet name, reason and records attached. Nobody had to leave the exam room."));
+  later(5000,()=>msg("sys","— the day before —"));
+  later(5800,()=>msg("m out",esc(`Reminder: ${p}'s visit at ${co.n} is tomorrow, ${d}. Reply C to confirm or R to reschedule.`)));
+  later(6800,()=>msg("m in","C"));
+  later(7800,()=>msg("sys","— after the visit —"));
+  later(8600,()=>msg("m out",esc(`Thanks for bringing ${p} in today! If you were happy with your visit, would you leave us a quick Google review? It really helps.`)));
+});
+}
+</script>
+</body>
+</html>

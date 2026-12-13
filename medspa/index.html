@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>60-Second Reply Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm, clinical-luxe, confident
+   IDEA a med spa front desk that never sleeps: enquiry card on the left, the client's phone on the right
+   PICTURE a large phone with a live SMS thread and a reply-time stopwatch
+   COLOUR deep plum field, blush support, mint accent for "replied" moments
+   LAYOUT form column + phone, then a three-step timeline band, then a short close */
+:root{color-scheme:light dark;--bg:light-dark(#fbf6f7,#160f17);--ink:light-dark(#21151f,#f4eaf1);--mute:light-dark(#6d5a68,#b9a6b4);--plum:#3b1838;--blush:light-dark(#f3dbe3,#3a2236);--mint:#2fbf8f;--card:light-dark(#fff,#21172a);--line:light-dark(#ead9e0,#3a2a3a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+button,input,select,textarea{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--plum);color:#fbeef4}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,50px);max-width:16ch}
+.top p{margin:10px 0 0;max-width:56ch;color:#e5cfdc}
+.tag{display:inline-block;font-size:13px;background:#ffffff1f;border:1px solid #ffffff33;border-radius:99px;padding:4px 12px}
+</style>
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1 id="hl">Every enquiry answered in under 60 seconds</h1>
+      <p id="sub">Fill in the form like a new client would. Watch their phone get a reply, an answer and a booked consult — while the front desk is busy or closed.</p>
+    </div>
+    <span class="tag">Live demo · messages are simulated, nothing is sent</span>
+  </div>
+</header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,380px);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(20px,3vw,32px)}
+.card h2{font-size:28px}
+.card .spa{color:var(--mute);margin:6px 0 18px}
+label{display:block;font-weight:500;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:84px;resize:vertical}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr)}}
+.go{margin-top:20px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--plum);color:#fff;font-weight:700;cursor:pointer}
+.go:hover{filter:brightness(1.15)}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+.lang{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.lang button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--blush);border-color:transparent;font-weight:700}
+</style>
+<main class="band">
+<div class="wrap stage">
+  <form class="card" id="f" autocomplete="off">
+    <h2>Book a free consultation</h2>
+    <p class="spa" id="spaName">Demo Med Spa</p>
+    <div class="row">
+      <div><label for="nm">First name</label><input id="nm" value="Jessica" required></div>
+      <div><label for="ph">Mobile</label><input id="ph" value="(555) 014-2290" inputmode="tel"></div>
+    </div>
+    <label for="tx">Treatment you're interested in</label>
+    <select id="tx"></select>
+    <label for="q">Anything you'd like to ask?</label>
+    <textarea id="q">How long does it last, and is there any downtime?</textarea>
+    <div class="lang" role="group" aria-label="Reply language">
+      <button type="button" data-l="en" aria-pressed="true">Reply in English</button>
+      <button type="button" data-l="es" aria-pressed="false">Responder en español</button>
+    </div>
+    <button class="go" id="send">Send enquiry</button>
+    <p class="note">Sample client details are filled in — change anything you like.</p>
+  </form>
+
+<style>
+.phone{position:relative;background:#120a12;border-radius:46px;padding:14px;box-shadow:0 30px 60px -20px #3b183888,inset 0 0 0 2px #3a2a3a}
+.scr{background:light-dark(#f4f1f5,#0d0a0f);border-radius:34px;height:640px;display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;padding:18px 16px 12px;border-bottom:1px solid var(--line);background:var(--card)}
+.av{width:38px;height:38px;border-radius:50%;background:var(--plum);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.bar b{display:block;font-size:15px}.bar small{color:var(--mute);font-size:13px}
+.clock{margin-left:auto;font-size:13px;font-weight:700;color:var(--mint);white-space:nowrap}
+.thr{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:82%;padding:10px 13px;border-radius:18px;font-size:15px;line-height:1.4;animation:pop .25s ease-out}
+.in{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+.out{align-self:flex-end;background:var(--plum);color:#fff;border-bottom-right-radius:6px}
+.sys{align-self:center;font-size:13px;color:var(--mute);text-align:center}
+.slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.slots button{min-height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}
+.typing{align-self:flex-start;font-size:13px;color:var(--mute)}
+.empty{margin:auto;text-align:center;color:var(--mute);font-size:14px;padding:0 24px}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(max-width:760px){.scr{height:560px}}
+</style>
+  <div class="phone" aria-label="Client's phone">
+    <div class="scr">
+      <div class="bar"><div class="av" id="ini">D</div><div><b id="barNm">Demo Med Spa</b><small>Text message</small></div><span class="clock" id="clk"></span></div>
+      <div class="thr" id="thr" aria-live="polite"><p class="empty">The client's phone. Send the enquiry and watch what happens.</p></div>
+    </div>
+  </div>
+</div>
+</main>
+
+<style>
+.how{background:var(--blush)}
+.how h2{font-size:clamp(28px,4vw,40px);margin-bottom:24px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.st{background:var(--card);border-radius:18px;padding:22px}
+.st .n{font-family:Fraunces,serif;font-size:40px;color:var(--plum);line-height:1}
+:root[data-theme=dark] .st .n{color:#f3a9c9}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .st .n{color:#f3a9c9}}
+.st h3{margin:8px 0 6px;font-size:18px}.st p{margin:0;color:var(--mute)}
+</style>
+<section class="band how">
+  <div class="wrap">
+    <h2>What runs behind the scenes</h2>
+    <div class="steps">
+      <div class="st"><div class="n">60s</div><h3>Instant reply</h3><p>Every form, missed call or DM gets a friendly text within a minute — day or night.</p></div>
+      <div class="st"><div class="n">AI</div><h3>Answers and books</h3><p>Handles common questions from your own treatment info and offers open consult times from your calendar.</p></div>
+      <div class="st"><div class="n">24h</div><h3>Reminders</h3><p>A reminder the day before and a confirm-or-reschedule text cut no-shows.</p></div>
+      <div class="st"><div class="n">★</div><h3>Review requests</h3><p>After the visit, a short text asks happy clients for a Google review.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.end .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+.end h2{font-size:clamp(26px,3.4vw,36px);max-width:22ch}
+.end p{margin:6px 0 0;color:var(--mute)}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:14px;background:var(--mint);color:#062b1f;font-weight:700;text-decoration:none}
+</style>
+<footer class="band end">
+  <div class="wrap">
+    <div>
+      <h2>Want this running on your own enquiries?</h2>
+      <p>Built and set up by Henry Oyedeji · henry.automates.hq@gmail.com · just reply to my email</p>
+    </div>
+    <a class="cta" href="https://henry-oyedeji.netlify.app">See more of my work</a>
+  </div>
+</footer>
+
+<script>
+{
+const SPAS={
+  demo:{n:"Demo Med Spa",t:["Botox / wrinkle relaxers","Dermal fillers","Laser hair removal","HydraFacial","Microneedling"]},
+  persona:{n:"Persona Med Spa",t:["Botox","Laser hair removal","CoolSculpting","Facials"]},
+  glow:{n:"Glow Medical Aesthetics",t:["Botox","Dermal fillers","Ultherapy","HydraFacial","IPL photofacial"]},
+  phoenix:{n:"Phoenix Medspa",t:["Botox","Dysport","Dermal fillers","PRP microneedling","Kybella"]},
+  bluedivine:{n:"Blue Divine Aesthetics",t:["Hydrafacial","CoolPeel CO2","Venus Bliss body contouring","Botox","Laser hair removal"]},
+  deluxe:{n:"Deluxe Med Spa Beauty",t:["Lip filler","Botox","Endolift","IV therapy","Laser hair removal"]},
+  aviva:{n:"Aviva Medical Spa",t:["Sofwave","Morpheus8","CO2 laser","Injectables","Facials"]},
+  aesthetica:{n:"Aesthetica Med Spa",t:["Botox","Restylane","Radiesse","Facial balancing"]},
+  zona:{n:"Zona Med Spa",t:["Botox","Dermal fillers","CO2 laser resurfacing","HydraFacial","BBL photofacial"]},
+  maras:{n:"Mara's Med Spa",t:["Letybo","Dysport","Microneedling","Laser hair removal","Body sculpting"]},
+  viv:{n:"VIV Wellness",t:["Injectables","Laser treatments","NAD+ IV drip","Hormone optimization","Medical weight loss"]},
+  allaboutme:{n:"All About Me Medical Aesthetics",t:["Botox","Lip filler","CoolSculpting","CO2 laser","Vampire Facial"]},
+  looklab:{n:"Look Lab Med Spa",t:["Botox","Dermal fillers","Hydrafacial","Signature facial"]},
+  skm:{n:"SKM MedSpa",t:["HydraFacial MD","Microneedling","Laser hair removal","Botox","Dermal fillers"]},
+  monaco:{n:"Monaco MedSpa",t:["Botox","Morpheus8","Lip filler","PDO threads","Semaglutide program"]},
+  purebeauty:{n:"Pure Beauty Laser Med Spa",t:["Laser hair removal","Facials","Injectables","Body treatments"]},
+  voci:{n:"Voci MedSpa",t:["Botox","Xeomin","Kybella","Dermal fillers","Endermologie"]},
+  medish:{n:"MED.ish Laser Spa",t:["Aerolase laser facial","Acne treatment","Laser hair removal","Facial balancing","Medical weight loss"]},
+  austinmedspa:{n:"Austin Med Spa",t:["Botox","Dermal fillers","HydraFacial","PicoSure laser","Emsculpt"]},
+  puremedspa:{n:"Pure MedSpa",t:["Botox","Dysport","Lip filler","PDO threads","Microneedling"]},
+  tone:{n:"Tone Medical Aesthetics",t:["Botox","Dysport","Dermal filler","Sculptra","CO2 laser resurfacing"]},
+  amalie:{n:"Amálie Aesthetics",t:["Botox / Dysport","Dermal fillers","Filler rehabilitation","Sculptra","IV therapy"]},
+  lotus:{n:"The Lotus Aesthetics & Wellness",t:["Neurotoxin (tox)","Dermal filler","Moxi","RF microneedling","Medical weight loss"]},
+  samedspa:{n:"San Antonio Med Spa",t:["Botox","Dermal fillers","Sculptra","CoolPeel","HydraFacial"]},
+  nur:{n:"NUR Med Spa & Wellness",t:["Botox","Dermal fillers","Morpheus8","Laser hair removal","Medical weight loss"]},
+  callofbeauty:{n:"Call of Beauty Med Spa",t:["Botox","Lip filler","Sculptra","PRP microneedling","IPL photofacial"]},
+  boca:{n:"Boca Med Spa & Wellness",t:["Injectables","Laser hair removal","IPL photofacial","Microneedling","Chemical peels"]},
+  eclat:{n:"Éclat Medical Aesthetics",t:["Neurotoxins","Dermal filler","Morpheus8","Laser hair removal","Medical weight loss"]},
+  infiniteyouth:{n:"Infinite Youth Medical",t:["Botox","Lip filler","Facial balancing","Sculptra","CoolPeel CO2"]},
+  medspa33:{n:"MEDSPA 33",t:["Botox","Dysport","Lip fillers","HydraFacial","Laser hair removal"]},
+  iglow:{n:"iGlow Aesthetics",t:["Morpheus8 RF microneedling","CoolPeel CO2 laser","HydraFacial","PRP therapy","Laser hair removal"]},
+  revive:{n:"Revive Medical Spa",t:["Botox / Letybo / Daxxify","Dermal fillers","PRF and growth factors","Medical-grade facials","Microneedling"]},
+  nuderma:{n:"Nuderma Health & Med Spa",t:["HydraFacial","Laser treatments","Botox / Dysport / Juvederm","Medical weight loss","Medical microneedling"]},
+  medsparaleigh:{n:"The MedSpa Raleigh",t:["Medical-grade facials","Chemical peels","Microneedling with PRP","Body contouring","Biorejuvenation"]},
+  greeneemerald:{n:"Greene Emerald Med Spa",t:["Aerolase laser","Wrinkle relaxers / Dysport","Juvederm fillers","Custom facials","GLP-1 weight loss"]},
+  luminess:{n:"Luminess Med Spa",t:["CoolPeel CO2 laser","Chemical peels","RF microneedling","Facials","Botox and fillers"]},
+  altitude:{n:"Altitude Medspa",t:["Botox / Dysport","Fillers","Sculptra","PRF / exosomes","PDO threads"]},
+  rejuvenate:{n:"Rejuvenate Medical Spa",t:["Laser hair removal","Facials","Chemical peels","Microdermabrasion","Dermal fillers"]},
+  facekc:{n:"Face KC Medical Spa",t:["Botox / Dysport / Daxxify","Dermal fillers","SkinPen microneedling","HydraFacial","LightStim LED"]},
+  aestheticplace:{n:"The Aesthetic Place",t:["Medical facials","Dermal fillers","Chemical peels","Laser skin treatments","Microneedling"]},
+  monarch:{n:"Monarch Esthetics",t:["MOXI laser","BBL photofacial","Xeomin","Dermal fillers","GLP-1 weight loss"]},
+  youthlab:{n:"Youth Lab Medical Spa",t:["Facials","Chemical peels","RF microneedling","Morpheus8","Laser hair removal"]},
+  hausofbeauty:{n:"Haus of Beauty",t:["Botox / toxins","Dermal fillers","Sculptra","HydraFacial","PRF microneedling"]},
+  azia:{n:"Azia Medical Spa",t:["Laser hair removal","Botox","Dermal fillers","RF microneedling","HydraFacial"]},
+  society:{n:"SOCIETY Wellness and Skin Spa",t:["Hydration facial","LED & oxygen facials","Microneedling","Chemical peels","B12 / weight loss program"]},
+  advancedaesthetics:{n:"Advanced Aesthetics USA",t:["Botox & wrinkle relaxers","Dermal fillers & PRF EZ Gel","Lumecca IPL photofacial","Morpheus8","Clinical facials"]},
+  muse:{n:"Muse Medical Spa",t:["Botox / Dysport / Jeuveau","Sculptra","Fillers","BioRePeel","Derma PRP"]},
+  onemedspa:{n:"ONE MED SPA",t:["Neurotoxins","Dermal fillers","Sculptra","Potenza RF microneedling","Ultherapy"]},
+  belleza:{n:"Belleza Med Spa",t:["Laser hair removal","Laser tattoo removal","Age spot treatment","Botox","Microdermabrasion"]},
+  nuyu:{n:"Nuyu Med Spa",t:["Neurotoxins","Dermal fillers","Laser hair removal","Tattoo removal","Facials"]},
+  skinsculpt:{n:"Skin & Sculpt Medical Spa",t:["Botox & wrinkle relaxers","Dermal fillers","Microneedling","Chemical peels","CoolSculpting"]},
+  arabella:{n:"Arabella Medical Aesthetics",t:["Botox / Dysport / Xeomin","Filler","SkinVive","RF microneedling","Glo2Facial"]},
+  skinbar:{n:"The Skin Bar Med Spa",t:["Focused Facial","HydraFacial","Dermaplaning","Celluma therapy","Microneedling"]},
+  aura:{n:"Aura Aesthetics & Wellness",t:["Botox","Dysport","Dermal fillers","Glo2Facial","CO2 laser resurfacing"]}
+};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let lang="en",spa=SPAS.demo,timers=[],t0=0,tick;
+
+function load(){
+  const k=(location.hash||"").slice(1).toLowerCase();
+  spa=SPAS[k]||SPAS.demo;
+  $("#spaName").textContent=spa.n;$("#barNm").textContent=spa.n;$("#ini").textContent=spa.n[0];
+  $("#tx").innerHTML=spa.t.map(x=>`<option>${esc(x)}</option>`).join("");
+  if(k&&SPAS[k])document.title=spa.n+" · 60-Second Reply Demo";
+}
+load();addEventListener("hashchange",load);
+
+document.querySelectorAll(".lang button").forEach(b=>b.addEventListener("click",()=>{
+  lang=b.dataset.l;document.querySelectorAll(".lang button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+}));
+
+const T={
+ en:{
+  hi:(n,s,t)=>`Hi ${n}! This is ${s} — thanks for reaching out about ${t}. I'm the virtual assistant and I can help right away.`,
+  ans:(t)=>`Great question. Results and downtime for ${t} vary by person, so your provider will go over exactly what to expect at your free consult. Most clients get back to their day quickly.`,
+  ask:"Would one of these times work for your free consultation?",
+  ok:(d)=>`You're booked for ${d}. 🎉 You'll get a reminder the day before. Reply C to confirm or R to reschedule anytime.`,
+  rem:(d)=>`Reminder: your consultation is tomorrow, ${d}. Reply C to confirm or R to reschedule.`,
+  rev:"Thanks for visiting today! If you loved your experience, would you leave us a quick Google review? It really helps.",
+  you:"C",sys1:"New enquiry received",sys2:"— the next day —",sys3:"— after the visit —"},
+ es:{
+  hi:(n,s,t)=>`¡Hola ${n}! Somos ${s}. Gracias por tu interés en ${t}. Soy la asistente virtual y te puedo ayudar ahora mismo.`,
+  ans:(t)=>`¡Buena pregunta! Los resultados y el tiempo de recuperación de ${t} varían según la persona, así que tu proveedora te lo explicará en tu consulta gratuita.`,
+  ask:"¿Te funciona alguno de estos horarios para tu consulta gratuita?",
+  ok:(d)=>`¡Listo! Tu cita es el ${d}. 🎉 Te enviaremos un recordatorio un día antes. Responde C para confirmar o R para cambiarla.`,
+  rem:(d)=>`Recordatorio: tu consulta es mañana, ${d}. Responde C para confirmar o R para cambiarla.`,
+  rev:"¡Gracias por tu visita! Si te encantó, ¿nos dejarías una reseña rápida en Google? Nos ayuda muchísimo.",
+  you:"C",sys1:"Nueva consulta recibida",sys2:"— al día siguiente —",sys3:"— después de la visita —"}
+};
+
+function slotsList(){
+  const d=new Date(),out=[];let add=1;
+  while(out.length<3){const x=new Date(d);x.setDate(d.getDate()+add++);if(x.getDay()===0)continue;
+    const day=x.toLocaleDateString(lang==="es"?"es-US":"en-US",{weekday:"short",month:"short",day:"numeric"});
+    out.push(day+(out.length===1?" · 4:30 PM":out.length===0?" · 11:00 AM":" · 1:15 PM"));}
+  return out;
+}
+function msg(cls,html){const thr=$("#thr");thr.insertAdjacentHTML("beforeend",`<div class="${cls}">${html}</div>`);thr.scrollTop=thr.scrollHeight}
+function later(ms,fn){timers.push(setTimeout(fn,ms))}
+function typing(on){const e=$("#thr .typing");if(e)e.remove();if(on)msg("typing","typing…")}
+
+$("#f").addEventListener("submit",e=>{
+  e.preventDefault();
+  timers.forEach(clearTimeout);timers=[];clearInterval(tick);
+  const L=T[lang],n=$("#nm").value.trim()||"there",t=$("#tx").value,q=$("#q").value.trim();
+  $("#thr").innerHTML="";msg("sys",esc(L.sys1)+" · "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}));
+  t0=Date.now();$("#clk").textContent="0s";
+  tick=setInterval(()=>{$("#clk").textContent=Math.round((Date.now()-t0)/1000)+"s"},250);
+  later(900,()=>typing(true));
+  later(4200,()=>{typing(false);clearInterval(tick);const s=((Date.now()-t0)/1000).toFixed(0);
+    $("#clk").textContent=(lang==="es"?"respondió en ":"replied in ")+s+"s ✓";
+    msg("m out",esc(L.hi(n,spa.n,t)));});
+  if(q){later(5600,()=>typing(true));later(8200,()=>{typing(false);msg("m out",esc(L.ans(t)))});}
+  const base=q?9800:6200;
+  later(base,()=>typing(true));
+  later(base+1800,()=>{typing(false);
+    const s=slotsList();
+    msg("m out",esc(L.ask)+`<div class="slots">${s.map(x=>`<button type="button" data-s="${esc(x)}">${esc(x)}</button>`).join("")}</div>`);});
+});
+
+$("#thr").addEventListener("click",e=>{
+  const b=e.target.closest("[data-s]");if(!b)return;
+  const L=T[lang],d=b.dataset.s;
+  b.parentElement.querySelectorAll("button").forEach(x=>x.disabled=true);
+  msg("m in",esc(d));
+  later(900,()=>typing(true));
+  later(2400,()=>{typing(false);msg("m out",esc(L.ok(d)))});
+  later(4200,()=>msg("sys",esc(L.sys2)));
+  later(5000,()=>msg("m out",esc(L.rem(d))));
+  later(6400,()=>msg("m in",L.you));
+  later(7600,()=>msg("sys",esc(L.sys3)));
+  later(8400,()=>msg("m out",esc(L.rev)));
+});
+}
+</script>
+</body>
+</html>
