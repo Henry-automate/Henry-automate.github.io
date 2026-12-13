@@ -173,11 +173,12 @@ const COS={
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let co=COS.demo,mode="call",timers=[],t0=0,tick;
+function nameFromHash(raw){try{raw=decodeURIComponent(raw)}catch(e){}return raw.replace(/[-_+]+/g," ").replace(/[<>"]/g,"").replace(/\s+/g," ").trim().slice(0,60)}
 function load(){
-  const k=(location.hash||"").slice(1).toLowerCase();
-  co=COS[k]||COS.demo;
+  const raw=(location.hash||"").slice(1),k=raw.toLowerCase(),nm=nameFromHash(raw);
+  co=COS[k]||(nm?{n:nm}:COS.demo);
   $("#coName").textContent=co.n;$("#barNm").textContent=co.n;$("#ini").textContent=co.n[0];
-  if(k&&COS[k])document.title=co.n+" · Pet Owner Text Back";
+  if(k&&(COS[k]||nm))document.title=co.n+" · Pet Owner Text Back";
 }
 load();addEventListener("hashchange",load);
 document.querySelectorAll(".mode button").forEach(b=>b.addEventListener("click",()=>{

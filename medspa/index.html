@@ -211,12 +211,13 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let lang="en",spa=SPAS.demo,timers=[],t0=0,tick;
 
+function nameFromHash(raw){try{raw=decodeURIComponent(raw)}catch(e){}return raw.replace(/[-_+]+/g," ").replace(/[<>"]/g,"").replace(/\s+/g," ").trim().slice(0,60)}
 function load(){
-  const k=(location.hash||"").slice(1).toLowerCase();
-  spa=SPAS[k]||SPAS.demo;
+  const raw=(location.hash||"").slice(1),k=raw.toLowerCase(),nm=nameFromHash(raw);
+  spa=SPAS[k]||(nm?{n:nm,t:SPAS.demo.t}:SPAS.demo);
   $("#spaName").textContent=spa.n;$("#barNm").textContent=spa.n;$("#ini").textContent=spa.n[0];
   $("#tx").innerHTML=spa.t.map(x=>`<option>${esc(x)}</option>`).join("");
-  if(k&&SPAS[k])document.title=spa.n+" · 60-Second Reply Demo";
+  if(k&&(SPAS[k]||nm))document.title=spa.n+" · 60-Second Reply Demo";
 }
 load();addEventListener("hashchange",load);
 
